@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from sqlalchemy import BigInteger, Column
 from sqlmodel import Field, SQLModel, col, select
 
 from app.db.session import get_session
@@ -16,7 +17,10 @@ class ConversationRow(SQLModel, table=True):
     id: str = Field(primary_key=True)
     farmer_id: str = Field(index=True)
     title: str = ""
-    updated_at: int = Field(default=0, index=True)
+    updated_at: int = Field(
+        default=0,
+        sa_column=Column(BigInteger, default=0, index=True, nullable=False),
+    )
     messages_json: str = "[]"
 
 

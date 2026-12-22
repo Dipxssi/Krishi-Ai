@@ -1,6 +1,7 @@
 import json
 from typing import Any, Optional
 
+from sqlalchemy import text
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Field, Session, SQLModel, create_engine
 
@@ -107,7 +108,15 @@ def init_db() -> None:
     from app.db.users import UserRow  # noqa: F401
     from app.services.audit import FeedbackRow, QueryRunRow  # noqa: F401
 
-    SQLModel.metadata.create_all(get_engine())
+    engine = get_engine()
+    SQLModel.metadata.create_all(engine)
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    "ALTER TABLE conversations ALTER COLUMN updated_at TYPE BIGINT"
+                )
+            )
 
 
 def get_session() -> Session:
